@@ -178,45 +178,66 @@ class GoogleMapsScraper:
             result["google_maps_url"] = self.driver.current_url
 
             # === 1. LẤY HÌNH ẢNH (TỐI ĐA 2 ẢNH, CHỌN ẢNH TỐT NHẤT) ===
-            try:
-                images = self.driver.find_elements(By.TAG_NAME, "img")
-                candidate_images = []
+            # Retry logic để xử lý stale element
+            max_image_retries = 3
+            for img_attempt in range(max_image_retries):
+                try:
+                    # Thêm delay nhỏ để Google Maps load ảnh
+                    if img_attempt > 0:
+                        time.sleep(1)
+                        print(f"   [RETRY] Thu lai lay hinh anh, lan {img_attempt + 1}/{max_image_retries}...")
 
-                for img in images:
-                    src = img.get_attribute("src")
-                    if src and ("googleusercontent.com" in src or "ggpht.com" in src):
-                        if "=w" in src and not any(x in src for x in ["=w30", "=w48", "=w24", "=w32"]):
-                            # Lấy kích thước ảnh từ URL (ví dụ: =w408-h306)
-                            import re
-                            size_match = re.search(r'=w(\d+)-h(\d+)', src)
-                            if size_match:
-                                width = int(size_match.group(1))
-                                height = int(size_match.group(2))
-                                resolution = width * height
-                                candidate_images.append({
-                                    "url": src,
-                                    "width": width,
-                                    "height": height,
-                                    "resolution": resolution
-                                })
+                    images = self.driver.find_elements(By.TAG_NAME, "img")
+                    candidate_images = []
 
-                            if len(candidate_images) >= 2:  # Chỉ lấy 2 ảnh
-                                break
+                    for img in images:
+                        try:
+                            src = img.get_attribute("src")
+                            if src and ("googleusercontent.com" in src or "ggpht.com" in src):
+                                if "=w" in src and not any(x in src for x in ["=w30", "=w48", "=w24", "=w32"]):
+                                    # Lấy kích thước ảnh từ URL (ví dụ: =w408-h306)
+                                    import re
+                                    size_match = re.search(r'=w(\d+)-h(\d+)', src)
+                                    if size_match:
+                                        width = int(size_match.group(1))
+                                        height = int(size_match.group(2))
+                                        resolution = width * height
+                                        candidate_images.append({
+                                            "url": src,
+                                            "width": width,
+                                            "height": height,
+                                            "resolution": resolution
+                                        })
 
-                # Chọn ảnh có resolution cao nhất làm ảnh chính
-                if candidate_images:
-                    # Sắp xếp theo resolution giảm dần
-                    candidate_images.sort(key=lambda x: x["resolution"], reverse=True)
+                                    if len(candidate_images) >= 2:  # Chỉ lấy 2 ảnh
+                                        break
+                        except:
+                            # Bỏ qua ảnh lỗi, tiếp tục với ảnh khác
+                            continue
 
-                    # Lưu tất cả URLs
-                    result["image_urls"] = [img["url"] for img in candidate_images]
+                    # Chọn ảnh có resolution cao nhất làm ảnh chính
+                    if candidate_images:
+                        # Sắp xếp theo resolution giảm dần
+                        candidate_images.sort(key=lambda x: x["resolution"], reverse=True)
 
-                    # Ảnh chính = ảnh có resolution cao nhất
-                    result["image_url"] = candidate_images[0]["url"]
+                        # Lưu tất cả URLs
+                        result["image_urls"] = [img["url"] for img in candidate_images]
 
-                    print(f"   [OK] Da lay {len(result['image_urls'])} hinh anh! (Anh tot nhat: {candidate_images[0]['width']}x{candidate_images[0]['height']})")
-            except Exception as e:
-                print(f"   [WARNING] Khong lay duoc hinh anh: {e}")
+                        # Ảnh chính = ảnh có resolution cao nhất
+                        result["image_url"] = candidate_images[0]["url"]
+
+                        print(f"   [OK] Da lay {len(result['image_urls'])} hinh anh! (Anh tot nhat: {candidate_images[0]['width']}x{candidate_images[0]['height']})")
+                        break  # Thành công, thoát vòng lặp retry
+                    elif img_attempt == max_image_retries - 1:
+                        # Lần thử cuối cùng vẫn không có ảnh
+                        print(f"   [WARNING] Khong tim thay hinh anh phu hop sau {max_image_retries} lan thu")
+
+                except Exception as e:
+                    if img_attempt == max_image_retries - 1:
+                        # Lần thử cuối cùng vẫn lỗi
+                        print(f"   [WARNING] Khong lay duoc hinh anh: {e}")
+                    # Tiếp tục retry
+                    continue
 
             # === 2. LẤY RATING & TOTAL REVIEWS ===
             try:
