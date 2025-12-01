@@ -1,0 +1,6 @@
+google-genai
+requests
+python-dotenv
+selenium
+beautifulsoup4
+webdriver-manager
