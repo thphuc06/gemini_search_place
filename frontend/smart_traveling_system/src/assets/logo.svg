@@ -1,0 +1,28 @@
+<svg width="400" height="120" viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="400" height="120" fill="none"/>
+  
+  <!-- Vietnamese Flag Star -->
+  <g transform="translate(50, 60)">
+    <polygon points="0,-30 8.8,-9.3 30,-9.3 12.4,6.9 20,27.6 0,11.7 -20,27.6 -12.4,6.9 -30,-9.3 -8.8,-9.3" 
+             fill="#FFCD00" stroke="#DA251D" stroke-width="2"/>
+  </g>
+  
+  <!-- Text: VietSpot -->
+  <text x="100" y="75" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="url(#gradient)">
+    VietSpot
+  </text>
+  
+  <!-- Gradient Definition -->
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#DA251D;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFCD00;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Decorative elements -->
+  <circle cx="380" cy="30" r="8" fill="#FFCD00" opacity="0.6"/>
+  <circle cx="365" cy="50" r="5" fill="#DA251D" opacity="0.6"/>
+  <circle cx="390" cy="70" r="6" fill="#FFCD00" opacity="0.6"/>
+</svg>
