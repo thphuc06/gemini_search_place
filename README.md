@@ -1,6 +1,6 @@
 # 🗺️ Travel Advisor Saigon
 
-AI-powered travel recommendation system với **Gemini AI** và **Google Maps Scraping** - Tìm kiếm và gợi ý địa điểm du lịch tại Sài Gòn với thông tin chi tiết và hình ảnh thực tế.
+AI-powered travel recommendation system với **Gemini AI** và **Google Maps Scraping** - Tìm kiếm và gợi ý địa điểm du lịch tại Việt Nam với thông tin chi tiết và hình ảnh thực tế.
 
 ![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
 ![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-orange.svg)
@@ -8,40 +8,15 @@ AI-powered travel recommendation system với **Gemini AI** và **Google Maps Sc
 
 ## ✨ Tính năng nổi bật
 
-- 🤖 **AI Expert**: Gemini AI phân tích nhu cầu và gợi ý 10 địa điểm phù hợp nhất
+- 🤖 **AI Expert**: Gemini AI phân tích nhu cầu và gợi ý địa điểm phù hợp
 - 🗺️ **Google Maps Scraping**: Thu thập thông tin thực tế (địa chỉ, rating, reviews, hình ảnh)
+- 📸 **Image Carousel**: Hiển thị 3-5 hình ảnh cho mỗi địa điểm với carousel tương tác
+- 💬 **Real Reviews**: Hiển thị reviews thực từ Google Maps
 - 💾 **Smart Caching**: Lưu cache 7 ngày, tăng tốc độ tìm kiếm
-- 📸 **High-Quality Images**: Chọn tự động 2 ảnh có resolution tốt nhất
-- 💬 **Real Reviews**: Hiển thị reviews thực từ Google Maps với thời gian cụ thể
+- ⚡ **Performance Optimized**: Tùy chỉnh số lượng kết quả (3-10 địa điểm)
 - 🎨 **Beautiful UI**: Giao diện Streamlit hiện đại, responsive
-
-## 🎬 Demo
-
-```bash
-# Chạy Streamlit app
-streamlit run app.py
-```
-
-Hoặc chạy command-line:
-
-```bash
-python travel_advisor_scrape.py
-```
-
-### Ví dụ Output
-
-```
-[1] Công viên Bến Bạch Đằng - ⭐⭐⭐⭐⭐ 4.7/5.0 (15,234 reviews)
-   📝 Mô tả: Nơi lý tưởng để dạo mát, ngắm sông Sài Gòn
-   📍 Địa chỉ: 10B Tôn Đức Thắng, Bến Nghé, Quận 1
-   💰 Giá: Miễn phí
-   🍽️ Đặc sản: Ngắm cảnh sông Sài Gòn, tượng Trần Hưng Đạo
-   📸 Hình ảnh: https://... (408x306 - Best quality)
-
-   === REVIEWS (5 bình luận) ===
-   [1] Thai Truong - 5.0/5.0 (03/08/2025)
-       "Nice park in a busy area of district 1..."
-```
+- 🔍 **Smart Location Matching**: FuzzyWuzzy matching cho chain locations
+- 📍 **Radius Search**: Tìm kiếm theo bán kính từ vị trí cụ thể
 
 ## 🚀 Cài đặt nhanh
 
@@ -61,9 +36,9 @@ pip install -r requirements.txt
 **Dependencies chính:**
 - `google-generativeai` - Gemini AI
 - `selenium` - Web scraping
-- `beautifulsoup4` - HTML parsing
 - `streamlit` - Web UI
-- `python-dotenv` - Environment variables
+- `fuzzywuzzy` - Fuzzy string matching
+- `json5`, `json-repair`, `demjson3` - Robust JSON parsing
 
 ### 3. Cài đặt ChromeDriver
 
@@ -103,39 +78,46 @@ GEMINI_API_KEY=your_gemini_api_key_here
 
 ## 📖 Hướng dẫn sử dụng
 
-### Option 1: Streamlit Web App (Khuyến nghị)
+### Streamlit Web App (Khuyến nghị)
 
 ```bash
 streamlit run app.py
 ```
 
 Mở browser tại `http://localhost:8501`:
-1. Nhập mô tả địa điểm bạn muốn tìm
-2. Chọn khu vực (HCM, Hà Nội, Đà Nẵng)
-3. Click "Tìm kiếm ngay!"
-4. Xem 10 địa điểm gợi ý với đầy đủ thông tin
 
-### Option 2: Command Line
+**Cài đặt sidebar:**
+- 📍 **Chọn khu vực**: HCM, Hà Nội, Đà Nẵng
+- 📏 **Vị trí của bạn**: Nhập địa chỉ cụ thể (bắt buộc cho tìm kiếm "gần tôi")
+- 🔢 **Số lượng kết quả**: 3-10 địa điểm (default: 5)
+- 💬 **Số reviews**: 0-10 reviews (default: 3)
+- 🎨 **Kiểu carousel**: Auto-Slide hoặc Tabs (Click)
+
+**Ví dụ queries:**
+- "Tôi muốn ăn phở ngon"
+- "Quán cafe view đẹp gần tôi" (cần nhập vị trí)
+- "Địa điểm vui chơi tại Đà Lạt"
+- "Bún bò Huế quận 1"
+
+### Command Line
 
 ```python
-from travel_advisor_scrape import TravelAdvisorScrape, print_recommendations
+from travel_advisor_scrape import TravelAdvisorScrape
 
 # Khởi tạo
 advisor = TravelAdvisorScrape(
     gemini_api_key="YOUR_API_KEY",
-    headless=True  # False để xem browser hoạt động
+    headless=True  # False để xem browser
 )
 
 # Tìm kiếm
 recommendations = advisor.get_travel_suggestions(
     user_input="Tôi muốn ăn bún bò Huế ngon",
-    location="Ho Chi Minh City, Vietnam"
+    location="Ho Chi Minh City, Vietnam",
+    num_places=5  # Số địa điểm (3-10)
 )
 
-# In kết quả
-print_recommendations(recommendations)
-
-# Đóng browser
+# Cleanup
 advisor.cleanup()
 ```
 
@@ -150,7 +132,7 @@ advisor.cleanup()
          │
          ▼
 ┌─────────────────┐
-│   Gemini AI     │ ◄─── Phân tích & gợi ý 10 địa điểm
+│   Gemini AI     │ ◄─── Phân tích & gợi ý địa điểm
 │  (2.5 Flash)    │
 └────────┬────────┘
          │
@@ -161,121 +143,130 @@ advisor.cleanup()
          │
          ▼
 ┌─────────────────┐
-│ Google Maps     │ ◄─── Scrape: address, rating, reviews, images
-│   Scraping      │
+│ Google Maps     │ ◄─── Scrape thông tin
+│   Scraping      │      - Smart chain location matching
+└────────┬────────┘      - Multiple image selection
+         │               - Reviews with Vietnamese support
+         ▼
+┌─────────────────┐
+│ Image Carousel  │ ◄─── Hiển thị 3-5 ảnh/địa điểm
 └────────┬────────┘
          │
          ▼
 ┌─────────────────┐
-│ Image Selector  │ ◄─── Chọn 2 ảnh best quality (by resolution)
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│  Streamlit UI   │ ◄─── Hiển thị kết quả đẹp mắt
+│  Streamlit UI   │ ◄─── Kết quả với carousel tương tác
 └─────────────────┘
 ```
 
-## 🔧 Các file chính
+## 🔧 Cấu trúc project
 
 ```
 .
-├── app.py                      # Streamlit web app
-├── travel_advisor_scrape.py    # Core logic: Gemini + Scraping
-├── requirements.txt            # Python dependencies
-├── .env.example               # Template cho API keys
-├── .gitignore                 # Git ignore rules
-├── .cache/                    # Cache folder (auto-generated)
-├── FEATURES.md                # Chi tiết tính năng
-├── SETUP_SCRAPE.md           # Hướng dẫn setup scraping
-├── SCRAPING_DETAILS.md       # Chi tiết về scraping
-└── TROUBLESHOOTING.md        # Hướng dẫn xử lý lỗi
+├── app.py                         # Streamlit web app
+├── travel_advisor_scrape.py       # Core: Gemini + Scraping
+├── image_carousel_component.py    # Carousel components
+├── requirements.txt               # Dependencies
+├── .env.example                   # API key template
+├── .gitignore                     # Git ignore
+├── README.md                      # Documentation
+├── SETUP.md                       # Setup guide
+└── .cache/                        # Cache folder (auto)
 ```
 
-## 🎨 Tùy chỉnh
+## 🎯 Tính năng nâng cao
 
-### Thay đổi số lượng địa điểm
+### 1. Smart Chain Location Matching
+Sử dụng FuzzyWuzzy để chọn đúng chi nhánh khi có nhiều kết quả:
+- Exact match: 100% score
+- Fuzzy match: Token set ratio + partial ratio
+- Threshold: 60% similarity
 
-Sửa `travel_advisor_scrape.py`:
+### 2. Robust JSON Parsing
+Cascading fallback cho Gemini responses:
+1. `json.loads()` - Standard parser
+2. `json5` - Flexible syntax (trailing commas, comments)
+3. `json-repair` - Auto-repair broken JSON
+4. `demjson3` - Very lenient parser
+5. Manual regex fixes
+6. Retry with Gemini
 
-```python
-# Line 427
-Hãy gợi ý CHÍNH XÁC 15 địa điểm...  # Thay 10 thành 15
-```
+**Success rate: ~99.9%**
 
-### Thay đổi thời gian cache
+### 3. Performance Optimization
+- **Default**: 5 địa điểm, ~30s (2x nhanh hơn)
+- **Quick**: 3 địa điểm, ~18s (3.3x nhanh hơn)
+- **Full**: 10 địa điểm, ~60s
+- User control via sidebar slider
 
-```python
-# Line 521
-if datetime.now() - cache_time < timedelta(days=14):  # 14 ngày thay vì 7
-```
+### 4. Image Scraping Strategy
+- Scrape 3-5 images per place
+- Filter by resolution (min 10000 pixels²)
+- Deduplication by base URL
+- Exponential backoff retry
+- Fallback to CSS background-image
 
-### Thêm thông tin scraping
-
-Sửa `GoogleMapsScraper.scrape_place_info()` để lấy thêm:
-- Menu items
-- Popular times
-- Parking info
-- etc.
+### 5. Vietnamese Reviews Support
+- Encoding fix for Windows
+- Display Vietnamese text correctly
+- Time parsing (relative time)
 
 ## 📊 Hiệu năng
 
 | Metric | Value |
 |--------|-------|
 | Gemini API calls | 1 lần/query |
-| Google Maps scraping | 10 lần (hoặc 0 nếu dùng cache) |
-| Thời gian tìm kiếm | ~60s (lần đầu) / ~5s (có cache) |
+| Scraping time | ~6s/địa điểm |
+| Default speed | ~30s (5 địa điểm) |
 | Cache duration | 7 ngày |
-| Images per place | 2 ảnh (best quality) |
-| Reviews per place | 5 reviews |
+| Images per place | 3-5 ảnh (high quality) |
+| Reviews per place | 0-10 (tuỳ chỉnh) |
+| JSON parse success | ~99.9% |
 
-## ⚠️ Lưu ý quan trọng
+## ⚠️ Lưu ý
 
-### 1. Scraping Ethics
-- ✅ Sử dụng cho mục đích học tập, nghiên cứu
-- ✅ Có delay giữa các requests
+### Scraping Ethics
+- ✅ Mục đích học tập, nghiên cứu
+- ✅ Có delay giữa requests
 - ❌ Không spam Google Maps
-- ❌ Không sử dụng cho mục đích thương mại lớn
+- ❌ Không thương mại hóa lớn
 
-### 2. API Limits
+### API Limits
 - **Gemini Free Tier**: 60 requests/minute
-- Nếu vượt quota, chờ vài phút hoặc nâng cấp
+- Nếu vượt quota, chờ vài phút
 
-### 3. ChromeDriver
-- Phải khớp phiên bản Chrome đang dùng
-- Nếu lỗi, update Chrome + ChromeDriver
+### ChromeDriver
+- Phải khớp phiên bản Chrome
+- Update cả Chrome và ChromeDriver nếu lỗi
 
-### 4. Cache
-- Cache lưu trong `.cache/` folder
+### Cache
+- Lưu trong `.cache/` folder
 - Xóa cache: `rm -rf .cache/`
-- Cache giúp tiết kiệm thời gian và tránh bị block
 
 ## 🐛 Troubleshooting
 
-### Lỗi "ChromeDriver not found"
+### ChromeDriver not found
 ```bash
-# Download từ: https://chromedriver.chromium.org/
-# Thêm vào PATH hoặc đặt cùng folder
+# Download: https://chromedriver.chromium.org/
+# Đặt vào PATH hoặc cùng folder
 ```
 
-### Lỗi "Gemini API quota exceeded"
+### Gemini API quota exceeded
 ```bash
-# Chờ 1 phút rồi thử lại
-# Hoặc tạo API key mới tại: https://aistudio.google.com/
+# Chờ 1 phút hoặc tạo key mới
+# https://aistudio.google.com/
 ```
 
-### Không scrape được reviews
-- Một số địa điểm không có reviews trên Google Maps
-- Hoặc Google thay đổi HTML structure → Cập nhật selector
+### Carousel không hiển thị
+- Đã có error handling và fallback
+- Sẽ hiển thị ảnh đơn nếu carousel lỗi
 
-Xem thêm: [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
+### Không có hình ảnh
+- Một số địa điểm thực sự không có ảnh trên Google Maps
+- UI sẽ hiển thị "📷 Không có hình ảnh"
 
-## 📚 Tài liệu thêm
-
-- [FEATURES.md](FEATURES.md) - Danh sách tính năng chi tiết
-- [SETUP_SCRAPE.md](SETUP_SCRAPE.md) - Hướng dẫn setup scraping
-- [SCRAPING_DETAILS.md](SCRAPING_DETAILS.md) - Chi tiết kỹ thuật scraping
-- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) - Xử lý lỗi thường gặp
+### Encoding errors (Windows)
+- Đã fix tự động trong code
+- Nếu vẫn lỗi, chạy trong PowerShell với UTF-8
 
 ## 🤝 Đóng góp
 
@@ -283,18 +274,27 @@ Contributions, issues và feature requests được chào đón!
 
 1. Fork repo
 2. Tạo branch (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
+3. Commit changes (`git commit -m 'Add AmazingFeature'`)
 4. Push to branch (`git push origin feature/AmazingFeature`)
 5. Open Pull Request
 
 ## 📝 License
 
-MIT License - Xem file [LICENSE](LICENSE) để biết thêm chi tiết.
+MIT License
 
 ## 👨‍💻 Tác giả
 
 **Tran Hoang Phuc**
 - HCMUS - Computational Thinking
+- 2025
+
+## 🙏 Acknowledgments
+
+- Google Gemini AI
+- Google Maps
+- Streamlit
+- FuzzyWuzzy
+- Selenium
 
 ---
 

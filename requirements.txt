@@ -1,6 +1,14 @@
+google-generativeai
 google-genai
 requests
 python-dotenv
 selenium
 beautifulsoup4
 webdriver-manager
+streamlit
+fuzzywuzzy
+python-Levenshtein
+json5
+json-repair
+demjson3
+unidecode
